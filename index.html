@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Cerro a Fondo</title>
+<meta name="claude:search" content="Cerro a Fondo es un sandbox de manejo libre en 3D por una ciudad portuaria original inspirada en Valparaíso: costa, Avenida España, Placeres y una ruta que cruza los cerros. Se elige entre tres vehículos, se ponen rampas, conos, cajas y barreras, se salta, se cambia la hora y se camina. Motor, neumáticos, viento, golpes y bocina con sonido sintetizado. Volúmenes grises sin texturas, tráfico ni misiones. También: mundo abierto, driving sandbox, blockout.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1d1f20;--paper:#f3f1ec;--red:#d8432b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#d5d6d4;color:var(--ink);font:500 16px/1.35 "Barlow Semi Condensed","Arial Narrow",sans-serif}
+#v{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-3px}
+header{position:absolute;left:16px;top:14px;max-width:calc(100% - 178px);padding:8px 12px;border-radius:4px;background:var(--paper);box-shadow:0 2px 0 #0003;pointer-events:none}
+h1{margin:0;font-size:clamp(22px,3.4vw,32px);line-height:1.05;font-weight:700}
+#where{margin:4px 0 0;font-variant-numeric:tabular-nums}
+#map{position:absolute;right:16px;top:14px;width:clamp(130px,24vw,220px);background:var(--paper);border-radius:4px;box-shadow:0 2px 0 #0003}
+nav{position:absolute;left:16px;right:16px;bottom:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none;z-index:1}
+button{pointer-events:auto;min-height:44px;padding:0 14px;border:0;border-radius:4px;background:var(--paper);color:var(--ink);font:inherit;cursor:pointer;box-shadow:0 2px 0 #0003}
+select{pointer-events:auto;min-height:44px;max-width:210px;padding:0 10px;border:0;border-radius:4px;background:var(--paper);color:var(--ink);font:inherit;cursor:pointer;box-shadow:0 2px 0 #0003}
+#src{margin:4px 0 0;font-size:13px}#src a{color:inherit;pointer-events:auto}
+#full{position:absolute;inset:0;z-index:2;background:var(--paper);display:grid;grid-template:auto minmax(0,1fr)/1fr auto;gap:10px;padding:14px 16px;align-items:center}
+#full p{margin:0}#big{grid-column:1/-1;width:100%;height:100%;object-fit:contain;cursor:crosshair}
+select:focus-visible{outline:3px solid var(--red)}button:hover{background:#fff}button:focus-visible,#v:focus-visible{outline:3px solid var(--red)}
+#keys{background:var(--paper);padding:10px 14px;border-radius:4px;margin-left:auto}
+#act{position:absolute;left:50%;bottom:27%;transform:translateX(-50%);background:var(--red);color:#fff;font-weight:700;font-size:18px;white-space:nowrap}
+#act:hover{background:#b9331e}
+#act.drv{left:auto;right:16px;bottom:auto;top:calc(clamp(130px,24vw,220px)*.75 + 26px);transform:none}
+#stick{display:none;position:absolute;left:22px;bottom:calc(var(--nav,104px) + 34px);width:116px;height:116px;border-radius:50%;background:#f3f1ec99;touch-action:none}
+#stick i{position:absolute;left:34px;top:34px;width:48px;height:48px;border-radius:50%;background:var(--ink)}
+#tools{position:absolute;left:16px;--top:calc(var(--head,120px) + 12px);top:var(--top);width:236px;max-height:max(96px,calc(100% - var(--top) - var(--nav,128px) - 26px));overflow-y:auto;background:var(--paper);border-radius:4px;padding:12px;box-shadow:0 2px 0 #0003}
+#tools h2{margin:12px 0 6px;font-size:17px;line-height:1.1}#tools h2:first-child{margin-top:0}#tools div{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+#tools button{background:#dedbd4;box-shadow:none;padding:0 11px}#tools button:hover{background:#cfcbc2}#tools button[aria-pressed=true]{background:var(--ink);color:#fff}
+#tools #paint button{width:36px;min-height:36px;padding:0;border:3px solid var(--paper);border-radius:50%}#tools #paint button[aria-pressed=true]{border-color:var(--ink)}
+#toast{position:absolute;left:50%;top:26%;transform:translateX(-50%);margin:0;padding:8px 16px;border-radius:4px;background:var(--ink);color:#fff;font-weight:700;font-size:22px;white-space:nowrap;pointer-events:none}
+#msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;font-size:20px;pointer-events:none}
+[hidden]{display:none!important}
+@media(pointer:coarse){#stick{display:block}#keys{display:none}}
+@media(max-width:560px){#keys{margin:0;width:100%}}
+@media(max-width:440px){#tools{--top:max(var(--head,120px) + 12px,176px)}}
+</style></head><body>
+<canvas id="v" tabindex="0" aria-label="Vista en primera persona de la maqueta"></canvas>
+<header><h1>Cerro a Fondo</h1><p id="where">Plaza</p><p id="src">Calles y edificios: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Relieve: SRTM.</p></header>
+<canvas id="map" width="440" height="330" aria-label="Plano con tu posición"></canvas>
+<button id="act" hidden>Subir al ascensor (E)</button>
+<div id="stick" aria-hidden="true"><i></i></div>
+<nav><select id="dest" aria-label="Ir a un lugar"><option value="">Ir a…</option></select><button id="go-auto">Traer auto (T)</button><button id="mk">Crear (C)</button><button id="show">Plano (M)</button><button id="snd">Sonido: sí (N)</button><button id="fix" hidden>Volver a la calle (R)</button>
+<span id="keys">WASD o flechas para caminar, Shift para correr, arrastra o haz clic para mirar</span></nav>
+<section id="tools" aria-label="Crear" hidden><h2>Vehículo</h2><div id="cars"></div><div id="paint"></div><h2>Poner delante</h2><div id="props"></div><div><button id="undo">Deshacer (Z)</button><button id="wipe">Borrar todo</button></div><h2>Hora</h2><div id="hour"></div></section>
+<p id="toast" role="status" hidden></p>
+<div id="full" hidden><p>Toca un punto para ir a la calle más cercana.</p><button id="close">Cerrar (M)</button><canvas id="big" aria-label="Plano completo de la maqueta"></canvas></div>
+<div id="msg">Levantando la maqueta…</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="mapa.js"></script>
+<script src="vehiculo.js"></script>
+<script src="sonido.js"></script>
+<script src="juego.js"></script></body></html>
