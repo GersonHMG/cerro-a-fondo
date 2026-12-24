@@ -1,0 +1,4 @@
+{"version":"0.0.1","configurations":[
+{"name":"maqueta","runtimeExecutable":"node","runtimeArgs":[".claude/serve.cjs","5178"],"port":5178},
+{"name":"fisica","runtimeExecutable":"node","runtimeArgs":[".claude/serve.cjs","5179"],"port":5179},
+{"name":"mapa","runtimeExecutable":"node","runtimeArgs":[".claude/serve.cjs","5180"],"port":5180}]}

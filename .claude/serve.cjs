@@ -1,0 +1,3 @@
+const h=require('http'),f=require('fs'),p=require('path'),root=p.join(__dirname,'..'),T={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json'};
+const OK=['index.html','mapa.js','vehiculo.js','sonido.js','juego.js','mapa.json'];
+h.createServer((q,r)=>{if(q.url==='/_prueba.js'){r.setHeader('content-type','text/javascript');return r.end(f.readFileSync(p.join(__dirname,'prueba_sonido.js')))}const n=q.url.split('?')[0].slice(1)||'index.html';if(!OK.includes(n)){r.statusCode=404;return r.end()}r.setHeader('content-type',T[p.extname(n)]);r.setHeader('cache-control','no-store');r.end(f.readFileSync(p.join(root,n)))}).listen(+process.argv[2]||5178,'127.0.0.1')

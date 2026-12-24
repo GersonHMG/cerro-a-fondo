@@ -1,0 +1,16 @@
+# respaldos y parches de trabajo
+.claude/*.html
+.claude/*.py
+.claude/antes_sonido/
+.claude/settings.local.json
+.claude/fisica/*
+!.claude/fisica/pruebas.js
+.claude/geo/respaldo*/
+.claude/geo/*.html
+.claude/geo/*.py
+.claude/geo/*antes*
+.claude/geo/auto.js
+.claude/geo/look.cjs
+.claude/geo/lugares.cjs
+.claude/geo/sum.cjs
+*.tmp
