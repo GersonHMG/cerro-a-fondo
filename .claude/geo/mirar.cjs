@@ -1,0 +1,2 @@
+// node mirar.cjs x z [json] -> calles cercanas y alturas, para revisar un punto
+const [x,z,j]=process.argv.slice(2);require('./juego_node.cjs')({json:j}).then(g=>console.log(g.run(`roads.map((r,i)=>[i,r]).filter(([i,r])=>r[0].some(q=>Math.hypot(q.x-(${x}),q.z-(${z}))<16)).map(([i,r])=>i+' h'+r[1]+' t'+r[2]+' c'+r[3]+': '+r[0].filter(q=>Math.hypot(q.x-(${x}),q.z-(${z}))<28).map(q=>q.x.toFixed(0)+','+q.z.toFixed(0)+' y'+(q.y??0).toFixed(1)+'/'+terrain(q.x,q.z).toFixed(1)).join(' | ')).join('\\n')`)));
