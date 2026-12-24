@@ -1,0 +1,3 @@
+[out:json][timeout:120][bbox:-33.0540,-71.6140,-33.0140,-71.5580];
+(way[highway];way[building];relation[building];way[natural=coastline];way[railway=rail];way[amenity=university];relation[amenity=university];way[leisure];node[place];);
+out tags geom;
