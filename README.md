@@ -10,7 +10,9 @@ Juego de manejo en el navegador, en una ciudad portuaria original inspirada en V
 
 ## Jugar
 
-Necesitas Node e internet (three.js se carga desde un CDN).
+**[Jugar en línea](https://gersonhmg.github.io/cerro-a-fondo/)**
+
+Para correrlo en tu PC necesitas Node e internet (three.js se carga desde un CDN).
 
 ```
 node .claude/serve.cjs
