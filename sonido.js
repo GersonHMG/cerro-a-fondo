@@ -5,7 +5,10 @@ const SND=(()=>{
   const V=[
     {n:4,off:[0,.03,-.02,.04],tone:[[95,.012,1],[210,.007,.55],[480,.003,.25]],hiss:.10,lp:[520,3000],body:[185,7],dist:1.6,vol:.5,horn:[430,540]},
     {n:4,off:[0,.05,-.03,.02],tone:[[62,.02,1.1],[125,.012,.7],[1500,.0022,.38],[2300,.0014,.22]],hiss:.18,lp:[900,2600],body:[95,9],dist:1.9,vol:.55,horn:[290,365]},
-    {n:6,off:[0,.012,0,-.012,.01,0],tone:[[120,.009,1],[260,.006,.8],[620,.003,.5],[1250,.0016,.25]],hiss:.07,lp:[650,6200],body:[310,8],dist:2.6,vol:.46,horn:[495,620]}];
+    {n:6,off:[0,.012,0,-.012,.01,0],tone:[[120,.009,1],[260,.006,.8],[620,.003,.5],[1250,.0016,.25]],hiss:.07,lp:[650,6200],body:[310,8],dist:2.6,vol:.46,horn:[495,620]},
+    {n:4,off:[0,.02,-.025,.03],tone:[[105,.011,1],[235,.006,.5],[540,.003,.22]],hiss:.12,lp:[480,2700],body:[165,7],dist:1.5,vol:.5,horn:[400,500]},
+    {n:4,off:[0,.015,-.01,.02],tone:[[84,.016,1.1],[190,.008,.8],[430,.004,.4],[1100,.002,.2]],hiss:.09,lp:[700,5200],body:[230,10],dist:2.7,vol:.5,horn:[430,540]},
+    {n:6,off:[0,.02,-.02,.03,-.01,.02],tone:[[48,.026,1.2],[98,.015,.8],[1300,.0024,.3],[2100,.0015,.16]],hiss:.22,lp:[800,2300],body:[82,10],dist:1.9,vol:.58,horn:[233,294]}];
   const REF=2400,lim=(v,a,b)=>Math.max(a,Math.min(b,v)),near=(p,v,t,k)=>p.setTargetAtTime(v,t,k);
   let seed=7;const rand=()=>(seed=seed*16807%2147483647)/2147483647;
 
@@ -46,7 +49,7 @@ const SND=(()=>{
       near(road.gain,s.on?.55*g*Math.min(1,s.sp/22):0,t,.05);near(roadF.frequency,130+9*s.sp,t,.08);
       near(wind.gain,s.on?.42*q*q:0,t,.12);near(windF.frequency,420+17*s.sp,t,.12);
       near(skid.gain,s.on?.85*g*s.skid*Math.min(1,s.sp/7):0,t,s.skid>.05?.035:.07);
-      const w=1+.05*Math.sin(t*23)+.03*Math.sin(t*41),f=(s.k===1?640:s.k===2?980:830)*(.88+.2*Math.min(1,s.sp/30))*w;
+      const w=1+.05*Math.sin(t*23)+.03*Math.sin(t*41),f=(s.k===1||s.k===5?640:s.k===2?980:830)*(.88+.2*Math.min(1,s.sp/30))*w;
       near(s1.frequency,f,t,.02);near(s2.frequency,f*1.56,t,.02);near(saw.frequency,f,t,.02);
       near(horn.gain,s.horn&&s.on?.2:0,t,.012);ho.forEach((o,i)=>near(o.frequency,v.horn[i],t,.005));
     }
@@ -58,20 +61,24 @@ const SND=(()=>{
       cono(p,t){puff(900,1.5,.4*p,.09,t,'bandpass');ring(230,140,.3*p,.09,t)},
       caja(p,t){puff(1500,1,.55*p,.12,t,'bandpass');ring(190,105,.55*p,.13,t,'triangle')},
       barril(p,t){for(const f of[214,391,655,1020])ring(f,f*.98,.2*p,.5,t,'triangle');puff(1800,.8,.3*p,.07,t)},
+      pito(p,t){ring(p>.9?1040:620,p>.9?1035:616,.34,p>.9?.5:.18,t,'triangle')},
+      punto(p,t){ring(880,878,.2,.12,t,'triangle');ring(1320,1316,.2,.28,t+.08,'triangle')},
+      meta(p,t){[523,659,784,1047].forEach((f,i)=>ring(f,f*.998,.24,.4,t+i*.1,'triangle'))},
       partida(p,t){for(let i=0;i<5;i++)puff(620,1.6,.28,.07,t+i*.085,'bandpass')},
       cambio(p,t){puff(300,1,.22*p,.05,t);ring(120,70,.18*p,.06,t)},
       petardo(p,t){for(let i=0;i<3;i++)puff(900+500*rand(),1,.42*p*(.6+.4*rand()),.06,t+i*.06+.03*rand(),'bandpass')}};
-    return{master,squash,set,hit};
+    return{master,squash,set,hit,mix:cap};
   }
 
   /* --- en vivo --- */
-  let ctx=null,S=null,muted=false,was=null,wait={};const gone={air:0,on:false,gear:1,thr:0};
-  try{muted=localStorage.getItem('cerro-a-fondo-sonido')==='no'}catch(_){}
+  let ctx=null,S=null,muted=false,vol=1,was=null,wait={};const gone={air:0,on:false,gear:1,thr:0};
+  try{muted=localStorage.getItem('cerro-a-fondo-sonido')==='no';const v=parseFloat(localStorage.getItem('cerro-a-fondo-efectos'));if(v>=0&&v<=1)vol=v}catch(_){}
+  const setVol=v=>{vol=lim(v,0,1);if(S)S.master.gain.value=.8*vol;try{localStorage.setItem('cerro-a-fondo-efectos',vol)}catch(_){}};
   const label=()=>{const b=$('snd');b.textContent='Sonido: '+(muted?'no':'sí')+' (N)';b.setAttribute('aria-pressed',!muted)};
   function wake(){ // los navegadores solo permiten audio después de un toque o una tecla
     if(muted||document.hidden)return;
     const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
-    if(!ctx)try{ctx=new A({latencyHint:'interactive'});S=build(ctx,ctx.destination);S.master.gain.value=.8}catch(e){console.warn('Sin sonido:',e);ctx=null;muted=true;label();return}
+    if(!ctx)try{ctx=new A({latencyHint:'interactive'});S=build(ctx,ctx.destination);S.master.gain.value=.8*vol}catch(e){console.warn('Sin sonido:',e);ctx=null;muted=true;label();return}
     if(ctx.state!=='running')ctx.resume().catch(()=>{});
   }
   function toggle(){muted=!muted;try{localStorage.setItem('cerro-a-fondo-sonido',muted?'no':'si')}catch(_){}
@@ -87,18 +94,18 @@ const SND=(()=>{
       const side=Math.atan2(Math.abs(w.vt),Math.max(Math.abs(w.vl),3))/car.m.edge,free=Math.abs(car.spin[i]*car.m.r-w.vl);
       m=Math.max(m,(side-.9)/1.1,(free-3)/13)}
     return lim(m,0,1)}
-  const state=()=>({k:car.k,on:car.on,rpm:car.rpm,red:car.m.red,thr:car.thr,cut:car.cut,sp:car.sp,air:car.air,skid:car.on&&car.sp>1.5?skidOf():0,horn:!!K.KeyH});
+  const state=()=>({k:car.m.voz??car.k,on:car.on&&!MENU.open,rpm:car.rpm,red:car.m.red,thr:car.thr,cut:car.cut,sp:car.sp,air:car.air,skid:car.on&&car.sp>1.5?skidOf():0,horn:!!K.KeyH});
   function update(){
     const b=car.bang||0,l=car.land||0;car.bang=car.land=0;
     if(car.on){
       if(!gone.on)bang('partida',1);
       if(b>1.2)bang('choque',.12+b/22);
       if(gone.air>.22&&!car.air||l>1.2)bang('caida',Math.max(gone.air*.7,l/9));
-      if(car.gear!==gone.gear&&car.sp>2)bang('cambio',car.k===1?1:.55);
-      if(car.k===2&&gone.thr>.6&&car.thr<=.6&&car.rpm>car.m.red*.6)bang('petardo',.8);
+      if(car.gear!==gone.gear&&car.sp>2)bang('cambio',car.m.mass>1500?1:.55);
+      if((car.k===2||car.m.tun)&&gone.thr>.6&&car.thr<=.6&&car.rpm>car.m.red*.6)bang('petardo',.8);
     }
     Object.assign(gone,{air:car.air,on:car.on,gear:car.gear,thr:car.thr});
     if(live())S.set(was=state(),ctx.currentTime);
   }
-  return{V,build,update,toggle,bang,label,state,get ctx(){return ctx},get S(){return S},get muted(){return muted},get last(){return was}};
+  return{V,build,update,toggle,setVol,get vol(){return vol},bang,label,state,get ctx(){return ctx},get S(){return S},get muted(){return muted},get last(){return was}};
 })();
