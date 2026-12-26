@@ -116,7 +116,7 @@ function engine(m,v,q){ // caja automática: devuelve la fuerza en las ruedas a 
     if(g!==car.gear){car.gear=g;car.cut=.16}}
   const r=at(car.gear);car.rpm=mix(car.rpm,Math.max(r,m.red*(car.gear===1?.16+.3*car.thr:.16)),1-Math.exp(-14*q));
   if(r>m.red*1.02)return 0;
-  return pull(m,Math.max(r,m.red*.42))*ratio(m,car.gear)*.9*(car.cut?.35:1);
+  return pull(m,Math.max(r,m.red*.42))*ratio(m,car.gear)*.9*(car.cut?.35:1)*(car.boost||1);
 }
 const W4=[0,1,2,3].map(()=>({}));
 function subCar(q,gas,st,hand){
@@ -234,7 +234,8 @@ const inPoly=(x,z,p)=>{let c=false;for(let i=0,j=p.length-2;i<p.length;j=i,i+=2)
 const camBlocked=(x,y,z)=>ground(x,z)>y-.35||(cells.get(Math.floor(x/CS)+','+Math.floor(z/CS))||[]).some(o=>{if(o.poly)return inPoly(x,z,o.poly);if(Math.min(o.hw,o.hd)<.8)return false;const dx=x-o.x,dz=z-o.z;return Math.abs(dx*o.c-dz*o.s)<o.hw+.3&&Math.abs(dx*o.s+dz*o.c)<o.hd+.3});
 let camD=7;
 function carCam(){
-  if(car.hood){const p=car.g.localToWorld(new THREE.Vector3(0,car.m.hood,-(car.m.ojo||1.05)));cam.position.copy(p);cam.rotation.set(car.pit*.8-.06+car.op,car.yaw+car.oy,car.rol*.5);return}
+  if(CABINA.dentro())return CABINA.camara();
+  if(CABINA.vista===2){const p=car.g.localToWorld(new THREE.Vector3(0,car.m.hood,-(car.m.ojo||1.05)));cam.position.copy(p);cam.rotation.set(car.pit*.8-.06+car.op,car.yaw+car.oy,car.rol*.5);return}
   const a=car.cy+car.oy,e=clamp(.27-car.op,.04,1.2),px=car.x,py=car.y+(car.m.lejos?2:1.25),D=car.m.lejos||7,pz=car.z,sx=Math.sin(a)*Math.cos(e),sy=Math.sin(e)-car.slope*.6*Math.cos(car.oy),sz=Math.cos(a)*Math.cos(e);
   let d=1.5;while(d<D&&!camBlocked(px+sx*(d+.25),py+sy*(d+.25),pz+sz*(d+.25)))d+=.25;
   camD=d<camD?d:mix(camD,d,.06);
