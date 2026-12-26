@@ -12,7 +12,7 @@ class Curve{constructor(p){this.p=p}
   getSpacedPoints(n){const L=[0],M=200;let a=this.getPoint(0);for(let i=1;i<=M;i++){const b=this.getPoint(i/M);L.push(L[i-1]+a.distanceTo(b));a=b}
     const o=[];for(let i=0;i<=n;i++){const s=L[M]*i/n;let k=0;while(k<M-1&&L[k+1]<s)k++;o.push(this.getPoint((k+(s-L[k])/(L[k+1]-L[k]))/M))}return o}}
 function fake(){const f=function(){};const own={};const p=new Proxy(f,{get(t,k){if(k===Symbol.toPrimitive)return()=>0;if(k===Symbol.iterator)return function*(){};if(k==='then')return undefined;if(k in own)return own[k];
-    if(['position','rotation','target'].includes(k))return own[k]=Object.assign(k==='target'?{position:new V3(),updateMatrixWorld(){}}:new V3(),k==='rotation'?{}:{});if(k==='visible')return true;if(k==='length')return 0;if(k==='children')return own[k]=[];return own[k]=fake()},
+    if(['position','rotation','target'].includes(k))return own[k]=Object.assign(k==='target'?{position:new V3(),updateMatrixWorld(){}}:new V3(),{array:[],count:0});if(k==='visible')return true;if(k==='length'||k==='count')return 0;if(k==='array')return own[k]=[];if(k==='children')return own[k]=[];return own[k]=fake()},
   set(t,k,v){own[k]=v;return true},apply(){return p},construct(){return fake()}});return p}
 const THREE=new Proxy({Vector3:V3,Vector2:V2,CatmullRomCurve3:Curve,ShapeUtils:{triangulateShape:()=>[]}},{get:(t,k)=>k in t?t[k]:t[k]=fake()});
 module.exports=cargar;cargar.base=async()=>(await cargar({base:1})).run;
@@ -25,6 +25,6 @@ async function cargar(opt={}){
   const run=(s,n)=>vm.runInContext(s,ctx,{filename:n||'x'});
   run(fs.readFileSync(opt.mapa||path.join(root,'mapa.js'),'utf8'),'mapa.js');
   if(opt.base)return{run,errors};
-  if(opt.solo)await run('loadBig()');else{for(const f of['vehiculo.js','sonido.js','juego.js'])run(fs.readFileSync(path.join(root,f),'utf8'),f);await run('ready')}
+  if(opt.solo)await run('loadBig()');else{for(const f of['carrocerias.js','vehiculo.js','interior.js','sonido.js','musica.js','circuitos.js','micrero.js','menu.js','juego.js'])run(fs.readFileSync(path.join(root,f),'utf8'),f);await run('ready')}
   return {run,ctx,errors};
 }

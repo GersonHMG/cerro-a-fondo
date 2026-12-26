@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Cerro a Fondo</title>
-<meta name="claude:search" content="Cerro a Fondo es un sandbox de manejo libre en 3D por una ciudad portuaria original inspirada en Valparaíso: costa, Avenida España, Placeres y una ruta que cruza los cerros. Se elige entre tres vehículos, se ponen rampas, conos, cajas y barreras, se salta, se cambia la hora y se camina. Motor, neumáticos, viento, golpes y bocina con sonido sintetizado. Volúmenes grises sin texturas, tráfico ni misiones. También: mundo abierto, driving sandbox, blockout.">
+<meta name="claude:search" content="Cerro a Fondo es un juego de manejo en 3D por una ciudad portuaria original inspirada en Valparaíso: casas de colores, cerros, ascensores, costa y Avenida España. Se corren seis circuitos contrarreloj con medallas y récords, se trabaja de micrero en el recorrido 604 (paraderos, pasajeros, pase escolar, moral y sal), o se maneja libre con siete vehículos, entre ellos un taxi, un sedán tuneado y una micro, rampas y objetos, de día, al atardecer o de noche. Se puede manejar en primera persona, con el interior de cada vehículo a la vista. Tiene menú, música original y sonido sintetizado. También: juego de carreras, mundo abierto, driving sandbox, time trial.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;700&display=swap">
 <style>
 :root{color-scheme:light;--ink:#1d1f20;--paper:#f3f1ec;--red:#d8432b}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;overflow:hidden;background:#d5d6d4;color:var(--ink);font:500 16px/1.35 "Barlow Semi Condensed","Arial Narrow",sans-serif}
+body{margin:0;overflow:hidden;background:#8fc3de;color:var(--ink);font:500 16px/1.35 "Barlow Semi Condensed","Arial Narrow",sans-serif}
 #v{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-3px}
 header{position:absolute;left:16px;top:14px;max-width:calc(100% - 178px);padding:8px 12px;border-radius:4px;background:var(--paper);box-shadow:0 2px 0 #0003;pointer-events:none}
 h1{margin:0;font-size:clamp(22px,3.4vw,32px);line-height:1.05;font-weight:700}
@@ -32,25 +32,60 @@ select:focus-visible{outline:3px solid var(--red)}button:hover{background:#fff}b
 #tools button{background:#dedbd4;box-shadow:none;padding:0 11px}#tools button:hover{background:#cfcbc2}#tools button[aria-pressed=true]{background:var(--ink);color:#fff}
 #tools #paint button{width:36px;min-height:36px;padding:0;border:3px solid var(--paper);border-radius:50%}#tools #paint button[aria-pressed=true]{border-color:var(--ink)}
 #toast{position:absolute;left:50%;top:26%;transform:translateX(-50%);margin:0;padding:8px 16px;border-radius:4px;background:var(--ink);color:#fff;font-weight:700;font-size:22px;white-space:nowrap;pointer-events:none}
-#msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;font-size:20px;pointer-events:none}
+#msg{position:absolute;inset:0;z-index:4;background:#b8321f;color:#fff;font-weight:700;display:grid;place-content:center;text-align:center;padding:24px;font-size:20px;pointer-events:none}
+#race{position:absolute;left:16px;top:calc(var(--head,120px) + 10px);padding:8px 14px 10px;border-radius:4px;background:var(--ink);color:#fff;pointer-events:none}
+#turno{position:absolute;left:16px;top:calc(var(--head,120px) + 10px);width:236px;padding:8px 14px 12px;border-radius:4px;background:var(--ink);color:#fff;pointer-events:none}#turno p{margin:0;font-variant-numeric:tabular-nums}#t-p,#t-s{color:#ffc42e;font-weight:700}#t-m{margin-top:6px!important}.barra{height:10px;margin-top:3px;border-radius:2px;background:#4a4e50;overflow:hidden}.barra i{display:block;height:100%}
+#pase{position:absolute;left:50%;bottom:calc(var(--nav,104px) + 40px);transform:translateX(-50%);width:430px;max-width:calc(100% - 32px);display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;border-radius:4px;background:var(--ink);color:#fff;z-index:1}#pase p{margin:0;width:100%;font-size:20px;font-weight:700}#pase button{font-weight:700;flex:1 1 auto}#p-si{background:#ffc42e}#p-si:hover{background:#ffd566}
+#race p{margin:0}#t-d,#r-t{font-size:clamp(34px,5vw,46px);line-height:1.05;font-weight:700;font-variant-numeric:tabular-nums}#r-m{color:#ffc42e}
+#cuenta{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);margin:0;font-size:clamp(90px,18vw,170px);line-height:1;font-weight:700;color:#ffc42e;text-shadow:0 5px 0 var(--ink);pointer-events:none}
+.carrera #dest,.carrera #go-auto,.carrera #mk,.menu>header,.menu>nav,.menu>#map,.menu>#act,.menu>#stick,.menu>#race,.menu>#turno,.menu>#pase,.menu>#cuenta,.menu>#toast{display:none!important}
+#menu{position:absolute;inset:0;z-index:3;pointer-events:none}
+.hoja{pointer-events:auto;height:100%;width:min(440px,100%);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8f2416 #b8321f;display:flex;flex-direction:column;gap:12px;padding:clamp(20px,5vh,52px) clamp(18px,3vw,36px) 18px;background:#b8321f;color:#fff}
+.hoja[data-h=circuitos]{width:min(600px,100%)}.hoja[data-h=inicio],.hoja[data-h=vehiculo]{background:#b8321fee}
+.hoja>*{flex:none}.hoja h2{margin:0;font-size:clamp(36px,7vw,52px);line-height:1;font-weight:700}.hoja[data-h=inicio] h2{font-size:clamp(48px,11vw,76px);line-height:.92}
+.hoja h3{margin:8px 0 0;font-size:18px}.hoja p{margin:0;font-size:17px}.hoja small{display:block;font-size:14px}.hoja a{color:inherit}
+.hoja button{background:#8f2416;color:#fff;box-shadow:none;font-size:18px}.hoja button:hover{background:#7a1c10}.hoja button:focus-visible,.hoja input:focus-visible{outline:3px solid #ffc42e;outline-offset:2px}
+.hoja button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+.lista{display:grid;gap:8px;margin-top:10px}.lista button{min-height:54px;text-align:left;font-size:22px;font-weight:700}.lista button:first-child{background:#ffc42e;color:var(--ink)}.lista button:first-child:hover{background:#ffd566}
+.fila{display:flex;flex-wrap:wrap;gap:8px}.hoja .tinta button{width:48px;min-height:48px;padding:0;border-radius:50%;border:3px solid #b8321f}.hoja .tinta button[aria-pressed=true]{border-color:#fff}
+.circ{display:grid;gap:8px}.circ button{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 12px 8px 8px;text-align:left}
+.circ svg{width:92px;background:#6d180d;border-radius:3px;fill:none;stroke:#ffc42e;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}.circ circle{fill:#fff;stroke:none}.circ b{font-size:21px;line-height:1.1}.circ em{font-style:normal;font-size:16px;text-align:right;font-variant-numeric:tabular-nums}
+.hoja i{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:6px;border:1px solid #fff}
+.hoja label{font-size:18px;font-weight:700;margin-top:6px}.hoja input{width:100%;height:44px;margin:0;accent-color:#ffc42e;cursor:pointer}
+.hoja dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 16px;margin:0;font-size:17px}.hoja dt{font-weight:700}.hoja dd{margin:0;font-variant-numeric:tabular-nums}.hoja .tiempo{font-size:clamp(56px,14vw,84px);line-height:1;font-weight:700;color:#ffc42e;font-variant-numeric:tabular-nums}
+.hoja .sec{align-self:flex-start;min-width:120px}.hoja .cred{margin-top:auto;padding-top:14px;font-size:13px}
+@media(max-width:460px){.circ button{grid-template-columns:64px minmax(0,1fr)}.circ svg{width:64px}.circ em{grid-column:2;text-align:left}.circ em br{display:none}.circ em i{margin-left:0}}
 [hidden]{display:none!important}
 @media(pointer:coarse){#stick{display:block}#keys{display:none}}
 @media(max-width:560px){#keys{margin:0;width:100%}}
+@media(max-height:640px){.carrera h1,.carrera #keys,.carrera #t-n,.carrera #r-n{display:none}#turno{padding:6px 12px 9px}#t-d{font-size:28px!important}#turno p{line-height:1.2}#toast{font-size:18px}}
+@media(max-width:560px){.carrera h1{display:none}.carrera #toast{top:58%}#turno{width:200px}#toast{font-size:17px;white-space:normal;width:max-content;max-width:calc(100% - 32px);text-align:center}}
 @media(max-width:440px){#tools{--top:max(var(--head,120px) + 12px,176px)}}
 </style></head><body>
-<canvas id="v" tabindex="0" aria-label="Vista en primera persona de la maqueta"></canvas>
+<canvas id="v" tabindex="0" aria-label="Vista del juego"></canvas>
 <header><h1>Cerro a Fondo</h1><p id="where">Plaza</p><p id="src">Calles y edificios: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Relieve: SRTM.</p></header>
 <canvas id="map" width="440" height="330" aria-label="Plano con tu posición"></canvas>
 <button id="act" hidden>Subir al ascensor (E)</button>
 <div id="stick" aria-hidden="true"><i></i></div>
-<nav><select id="dest" aria-label="Ir a un lugar"><option value="">Ir a…</option></select><button id="go-auto">Traer auto (T)</button><button id="mk">Crear (C)</button><button id="show">Plano (M)</button><button id="snd">Sonido: sí (N)</button><button id="fix" hidden>Volver a la calle (R)</button>
+<nav><button id="pausa">Menú (Esc)</button><select id="dest" aria-label="Ir a un lugar"><option value="">Ir a…</option></select><button id="go-auto">Traer auto (T)</button><button id="mk">Crear (C)</button><button id="show">Plano (M)</button><button id="snd">Sonido: sí (N)</button><button id="ver" hidden>Vista (V)</button><button id="fix" hidden>Volver a la calle (R)</button>
 <span id="keys">WASD o flechas para caminar, Shift para correr, arrastra o haz clic para mirar</span></nav>
 <section id="tools" aria-label="Crear" hidden><h2>Vehículo</h2><div id="cars"></div><div id="paint"></div><h2>Poner delante</h2><div id="props"></div><div><button id="undo">Deshacer (Z)</button><button id="wipe">Borrar todo</button></div><h2>Hora</h2><div id="hour"></div></section>
+<div id="race" hidden><p id="r-n"></p><p id="r-t">0:00,0</p><p id="r-p"></p><p id="r-m"></p></div>
+<div id="turno" hidden><p id="t-n"></p><p id="t-d">$0</p><p id="t-p"></p><p id="t-g"></p><p id="t-h"></p><p id="t-m">Moral 80</p><div class="barra"><i id="t-b"></i></div><p id="t-s" hidden></p></div>
+<div id="pase" role="group" aria-label="Pasaje del estudiante" hidden><p>Estudiante: “¿Me acepta el pase escolar?”</p><button id="p-si">Aceptar, $150 (1)</button><button id="p-no">Cobrar $450, moral −10 (2)</button></div>
+<p id="cuenta" role="status" hidden></p>
 <p id="toast" role="status" hidden></p>
-<div id="full" hidden><p>Toca un punto para ir a la calle más cercana.</p><button id="close">Cerrar (M)</button><canvas id="big" aria-label="Plano completo de la maqueta"></canvas></div>
-<div id="msg">Levantando la maqueta…</div>
+<div id="full" hidden><p>Toca un punto para ir a la calle más cercana.</p><button id="close">Cerrar (M)</button><canvas id="big" aria-label="Plano completo de la ciudad"></canvas></div>
+<div id="menu" role="dialog" aria-label="Menú" hidden></div>
+<div id="msg">Levantando la ciudad…</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="mapa.js"></script>
+<script src="carrocerias.js"></script>
 <script src="vehiculo.js"></script>
+<script src="interior.js"></script>
 <script src="sonido.js"></script>
+<script src="musica.js"></script>
+<script src="circuitos.js"></script>
+<script src="micrero.js"></script>
+<script src="menu.js"></script>
 <script src="juego.js"></script></body></html>
