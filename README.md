@@ -1,8 +1,12 @@
 # Cerro a Fondo
 
-![Taxi en la plaza, con el ascensor y los cerros de colores al fondo](docs/foto.jpg)
+![Taxi junto al mar al atardecer, con la universidad en el cerro](docs/foto.jpg)
 
 Juego de manejo en el navegador, en una ciudad portuaria original inspirada en Valparaíso: seis circuitos contrarreloj, un modo de micrero en la 604, manejo libre y siete vehículos. Hecho con three.js, sin compilar nada.
+
+| Micrero de la 604 | Primera persona | Circuitos de noche |
+|---|---|---|
+| ![Micro roja y crema en un paradero con pasajeros](docs/micrero.jpg) | ![Interior de la micro, con volante, relojes y caja de boletos](docs/interior.jpg) | ![Sedán tuneado de noche, con las ventanas de los cerros encendidas](docs/noche.jpg) |
 
 ## Jugar
 
